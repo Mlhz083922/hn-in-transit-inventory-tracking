@@ -467,6 +467,21 @@
     return `${values.year}-${values.month}-${values.day}`;
   }
 
+  function shanghaiDateTime(value) {
+    const parsed = new Date(value || "");
+    if (Number.isNaN(parsed.getTime())) return "-";
+    return parsed.toLocaleString("zh-CN", {
+      timeZone: "Asia/Shanghai",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
+    });
+  }
+
   function inventorySnapshotStale(data) {
     const snapshotDate = data && data.updatedAt ? shanghaiDate(data.updatedAt) : "";
     return !snapshotDate || snapshotDate !== shanghaiDate(Date.now());
@@ -2233,7 +2248,10 @@
             </button>
           `}
           <label class="inventory-check"><input type="checkbox" id="inventory-active" checked />仅看有库存/在途</label>
-          <span class="inventory-source" id="inventory-source"></span>
+          <div class="inventory-toolbar-meta">
+            <span class="inventory-tracking-source" id="inventory-tracking-source"></span>
+            <span class="inventory-source" id="inventory-source"></span>
+          </div>
         </div>
         <div id="inventory-table"></div>
       `;
@@ -2620,6 +2638,37 @@
       const snapshotLabel = this.state.selectedDates.length
         ? `快照 ${this.state.selectedDates.join("、")}`
         : "最新快照";
+      const tracking = this.data.sources && this.data.sources.fbaInTransit
+        ? this.data.sources.fbaInTransit.tracking
+        : null;
+      const trackingEl = root.querySelector("#inventory-tracking-source");
+      if (trackingEl) {
+        if (tracking && tracking.enabled) {
+          const modifiedAt = shanghaiDateTime(tracking.modifiedAt);
+          const parsedAt = shanghaiDateTime(tracking.parsedAt);
+          trackingEl.className = "inventory-tracking-source is-ready";
+          trackingEl.textContent = `FBA追踪：${tracking.file} · 已加载最新 · ${modifiedAt}`;
+          trackingEl.title = [
+            `目录最新追踪文件：${tracking.file}`,
+            `文件修改时间：${modifiedAt}`,
+            `缓存解析时间：${parsedAt}`,
+            `源文件：${fmtNum(tracking.sourceRowCount, 0)} 条 shipment / ${fmtNum(tracking.sourceOrderCount, 0)} 张调拨单`,
+            `当前匹配：${fmtNum(tracking.matchedOrderCount, 0)} 张调拨单 / ${fmtNum(tracking.matchedShipmentCount, 0)} 条 shipment`,
+          ].join("\n");
+        } else if (tracking && tracking.error) {
+          trackingEl.className = "inventory-tracking-source is-error";
+          trackingEl.textContent = "FBA追踪：文件读取失败";
+          trackingEl.title = tracking.error;
+        } else if (this.state.selectedDates.length) {
+          trackingEl.className = "inventory-tracking-source";
+          trackingEl.textContent = "FBA追踪：历史快照";
+          trackingEl.title = "历史日期快照不重新套用当前追踪文件";
+        } else {
+          trackingEl.className = "inventory-tracking-source is-error";
+          trackingEl.textContent = "FBA追踪：未找到文件";
+          trackingEl.title = "调拨单数据目录中没有可用的追踪 Excel 文件";
+        }
+      }
       root.querySelector("#inventory-source").textContent = `${snapshotLabel} · 数据更新 ${updated}${historyText}`;
     },
 
