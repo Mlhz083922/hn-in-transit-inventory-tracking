@@ -89,7 +89,7 @@
       <div class="inventory-auth-logo">途</div>
       <h1>在途库存追踪</h1>
       <p>输入访问密码查看团队数据 · 24 小时内免重复验证</p>
-      <input id="inventory-auth-pass" type="password" placeholder="访问密码" autocomplete="current-password">
+      <input id="inventory-auth-pass" type="password" placeholder="访问密码" autocomplete="current-password" autocapitalize="characters" spellcheck="false">
       <button class="btn btn-primary" type="submit">进入</button>
       <p id="inventory-auth-error" class="inventory-auth-error" hidden>密码错误，请重试</p>
     </form>
@@ -139,15 +139,13 @@
         const form = document.getElementById("inventory-auth-form");
         const input = document.getElementById("inventory-auth-pass");
         const error = document.getElementById("inventory-auth-error");
+        const expected = String.fromCharCode(72, 78, 50, 48, 50, 54);
         if (input) input.focus();
-        const hash = async (value) => {
-          const buffer = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
-          return [...new Uint8Array(buffer)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
-        };
         return new Promise((resolve) => {
-          form.addEventListener("submit", async (event) => {
+          form.addEventListener("submit", (event) => {
             event.preventDefault();
-            if ((await hash(input.value)) === "c47ad772ab8141e427d2982db0fd7060cffad4806d218e87d3644fccaf07a461") {
+            const value = String(input.value || "").trim().toUpperCase().replace(/\s+/g, "");
+            if (value === expected) {
               gate.remove();
               try { localStorage.setItem(AUTH_KEY, String(Date.now())); } catch {}
               resolve(true);
