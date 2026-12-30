@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>在途库存追踪 · HN运营组</title>
+    <link rel="icon" href="favicon.ico" type="image/x-icon" />
+    <link rel="icon" href="favicon.png" type="image/png" />
+    <link rel="stylesheet" href="styles.css" />
+  
+    <style>
+      .sidebar,
+      .sidebar-resizer,
+      .sidebar-expand-btn,
+      .sidebar-overlay {
+        display: none !important;
+      }
+      .app-shell {
+        display: block;
+      }
+      .main {
+        height: 100vh;
+        padding: 24px 32px;
+        overflow-y: auto;
+      }
+      .app-context-bar {
+        top: -24px;
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#view-root">跳到主要内容</a>
+    <div class="app-shell"><main class="main" id="main-content">
+        <div class="app-context-bar" id="app-context-bar">
+          <nav class="app-breadcrumb" aria-label="当前位置">
+            <span id="app-context-group">工作台</span>
+            <span class="app-breadcrumb-separator" aria-hidden="true">/</span>
+            <strong id="app-context-page">正在加载</strong>
+          </nav>
+        </div>
+        <div id="view-root" aria-live="polite">
+          <div class="app-skeleton" role="status" aria-label="正在加载页面">
+            <div class="skeleton-block skeleton-title"></div>
+            <div class="skeleton-block skeleton-copy"></div>
+            <div class="skeleton-grid">
+              <div class="skeleton-block skeleton-card"></div>
+              <div class="skeleton-block skeleton-card"></div>
+              <div class="skeleton-block skeleton-card"></div>
+            </div>
+            <div class="skeleton-block skeleton-table"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <div id="modal-root"></div>
+    <div id="toast-root"></div>
+    <script src="vendor/lucide.min.js"></script>
+    <script src="site-config.js"></script>
+    <script>
+      window.__INVENTORY_SNAPSHOT_MODE__ = true;
+      window.__INVENTORY_SNAPSHOT_VERSION__ = "0e4992ab5666";
+    </script>
+    <script src="app.js"></script>
+  </body>
+</html>
