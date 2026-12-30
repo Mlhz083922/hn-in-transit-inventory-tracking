@@ -27,9 +27,73 @@
       .app-context-bar {
         top: -24px;
       }
+      .inventory-auth-gate {
+        position: fixed;
+        inset: 0;
+        z-index: 5000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--bg);
+      }
+      .inventory-auth-box {
+        width: min(380px, 90vw);
+        padding: 28px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--panel);
+        box-shadow: var(--shadow-lg);
+        text-align: center;
+      }
+      .inventory-auth-logo {
+        width: 44px;
+        height: 44px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        background: var(--accent);
+        color: #ffffff;
+        font-size: 20px;
+        font-weight: 700;
+      }
+      .inventory-auth-box h1 {
+        margin: 14px 0 6px;
+        font-size: 20px;
+      }
+      .inventory-auth-box p {
+        margin: 0 0 16px;
+        color: var(--muted);
+      }
+      .inventory-auth-box input {
+        width: 100%;
+        margin-bottom: 12px;
+        padding: 9px 12px;
+        border: 1px solid var(--line-strong);
+        border-radius: 6px;
+      }
+      .inventory-auth-box .btn {
+        width: 100%;
+      }
+      .inventory-auth-error {
+        margin: 10px 0 0 !important;
+        color: var(--down) !important;
+        font-size: 13px;
+      }
     </style>
   </head>
   <body>
+  <div id="inventory-auth-gate" class="inventory-auth-gate">
+    <form id="inventory-auth-form" class="inventory-auth-box">
+      <div class="inventory-auth-logo">途</div>
+      <h1>在途库存追踪</h1>
+      <p>输入访问密码查看团队数据 · 24 小时内免重复验证</p>
+      <input id="inventory-auth-pass" type="password" placeholder="访问密码" autocomplete="current-password">
+      <button class="btn btn-primary" type="submit">进入</button>
+      <p id="inventory-auth-error" class="inventory-auth-error" hidden>密码错误，请重试</p>
+    </form>
+  </div>
     <a class="skip-link" href="#view-root">跳到主要内容</a>
     <div class="app-shell"><main class="main" id="main-content">
         <div class="app-context-bar" id="app-context-bar">
@@ -61,6 +125,40 @@
     <script>
       window.__INVENTORY_SNAPSHOT_MODE__ = true;
       window.__INVENTORY_SNAPSHOT_VERSION__ = "0e4992ab5666";
+
+      window.requireInventoryTeamAuth = async function requireInventoryTeamAuth() {
+        const gate = document.getElementById("inventory-auth-gate");
+        if (!gate) return true;
+        const AUTH_KEY = "inventoryTeamAuthTs";
+        let last = 0;
+        try { last = Number(localStorage.getItem(AUTH_KEY) || 0); } catch {}
+        if (last && Date.now() - last < 24 * 60 * 60 * 1000) {
+          gate.remove();
+          return true;
+        }
+        const form = document.getElementById("inventory-auth-form");
+        const input = document.getElementById("inventory-auth-pass");
+        const error = document.getElementById("inventory-auth-error");
+        if (input) input.focus();
+        const hash = async (value) => {
+          const buffer = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+          return [...new Uint8Array(buffer)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+        };
+        return new Promise((resolve) => {
+          form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            if ((await hash(input.value)) === "c47ad772ab8141e427d2982db0fd7060cffad4806d218e87d3644fccaf07a461") {
+              gate.remove();
+              try { localStorage.setItem(AUTH_KEY, String(Date.now())); } catch {}
+              resolve(true);
+            } else {
+              if (error) error.hidden = false;
+              input.value = "";
+              input.focus();
+            }
+          });
+        });
+      };
     </script>
     <script src="app.js"></script>
   </body>

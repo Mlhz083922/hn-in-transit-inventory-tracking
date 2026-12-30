@@ -495,6 +495,9 @@
 
   /* ---------- 初始化 ---------- */
   async function init() {
+    if (window.__INVENTORY_SNAPSHOT_MODE__ && typeof window.requireInventoryTeamAuth === "function") {
+      await window.requireInventoryTeamAuth();
+    }
     $$(".nav-item").forEach((b) => {
       b.addEventListener("click", () => switchView(b.dataset.view));
     });
