@@ -482,6 +482,19 @@
     });
   }
 
+  function trackingVersionDate(file, modifiedAt) {
+    const match = text(file).match(/20\d{2}[._-](\d{1,2})[._-](\d{1,2})/);
+    if (match) {
+      const year = text(file).match(/20\d{2}/)?.[0] || "";
+      const month = String(Number(match[1])).padStart(2, "0");
+      const day = String(Number(match[2])).padStart(2, "0");
+      if (year && Number(match[1]) >= 1 && Number(match[1]) <= 12 && Number(match[2]) >= 1 && Number(match[2]) <= 31) {
+        return `${year}-${month}-${day}`;
+      }
+    }
+    return shanghaiDate(modifiedAt);
+  }
+
   function inventorySnapshotStale(data) {
     const snapshotDate = data && data.updatedAt ? shanghaiDate(data.updatedAt) : "";
     return !snapshotDate || snapshotDate !== shanghaiDate(Date.now());
@@ -2647,7 +2660,7 @@
           const modifiedAt = shanghaiDateTime(tracking.modifiedAt);
           const parsedAt = shanghaiDateTime(tracking.parsedAt);
           trackingEl.className = "inventory-tracking-source is-ready";
-          trackingEl.textContent = `FBA追踪：${tracking.file} · 已加载最新 · ${modifiedAt}`;
+          trackingEl.textContent = `FBA追踪版本：${trackingVersionDate(tracking.file, tracking.modifiedAt)}`;
           trackingEl.title = [
             `目录最新追踪文件：${tracking.file}`,
             `文件修改时间：${modifiedAt}`,
